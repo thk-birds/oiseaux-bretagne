@@ -15,56 +15,59 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f6f1,#0d1a20);--card:light-dark(#fff,#13252d);--ink:light-dark(#14222a,#e9eef0);--mute:light-dark(#5b6b72,#9fb0b7);--line:light-dark(#e2e1da,#21363f);--sea:#0b3d4f;--gorse:#f2c230;--land:light-dark(#4d7a3a,#8cc277)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f1,#0d1a20);--card:light-dark(#fff,#13252d);--onbg:light-dark(#fffdf3,#1d2a22);--ink:light-dark(#14222a,#e9eef0);--mute:light-dark(#5b6b72,#9fb0b7);--line:light-dark(#e2e1da,#21363f);--sea:#0b3d4f;--gorse:#f2c230;--land:light-dark(#4d7a3a,#8cc277)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--sea);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 16px 22px}
-.wrap{max-width:1000px;margin:0 auto;padding-inline:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sea);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:12px}
 header .wrap{padding:0}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800}
-.sub{margin:0;color:#cfe3ea}
-.big{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;align-items:end}
-.big b{display:block;font-size:40px;line-height:1;color:var(--gorse);font-weight:800}
+h1{font-size:clamp(26px,6vw,42px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.big{display:flex;gap:20px;flex-wrap:wrap;align-items:baseline}
+.big b{font-size:30px;line-height:1;color:var(--gorse);font-weight:800;margin-right:5px}
 .big span{font-size:14px;color:#cfe3ea}
-.bar{height:8px;background:#ffffff26;border-radius:4px;margin-top:16px;overflow:hidden}
+.bar{height:7px;background:#ffffff26;border-radius:4px;margin-top:12px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gorse);width:0;transition:width .3s}
 .tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .tools .wrap{display:flex;gap:8px;flex-wrap:wrap}
-input[type=search]{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+input[type=search]{flex:1 1 180px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:inherit;font-size:15px;border:0;background:var(--card);color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--card);color:var(--ink);padding:0 12px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--sea);color:#fff}
-button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--gorse);outline-offset:2px}
-section{margin:26px 0}
-h2{font-size:24px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gorse);outline-offset:2px}
+section{margin:18px 0 26px}
+h2{font-size:22px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
 h2 small{font-size:15px;color:var(--mute);font-weight:400}
-.hint{color:var(--mute);margin:0 0 12px;font-size:15px}
-.land h2{color:var(--land)}
-.coast h2{color:light-dark(var(--sea),#7cc6dd)}
-ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
-li{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 8px 0 0;min-height:56px}
-li label{flex:1;display:flex;gap:12px;align-items:center;padding:10px 0 10px 12px;cursor:pointer}
-li label input{width:24px;height:24px;flex:none;accent-color:var(--sea);cursor:pointer}
-li .n{display:block;font-weight:600;line-height:1.25}
-li em{display:block;color:var(--mute);font-size:14px}
-li .d{display:flex;align-items:center;flex:none}
-.d button{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-radius:6px;min-height:44px;padding:0 6px;cursor:pointer;white-space:nowrap}
-.d button:hover{color:var(--ink)}
-.d .x{font-size:18px;min-width:32px}
-.d input{font:inherit;font-size:16px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:150px}
-li.on{border-color:var(--gorse);background:light-dark(#fff9e3,#1f2c22)}
+.land h2{color:var(--land)}.coast h2{color:light-dark(var(--sea),#7cc6dd)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){ul{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+li{display:flex;flex-direction:column;background:var(--card);border:2px solid transparent;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px #0000001a}
+li.on{border-color:var(--gorse);background:var(--onbg)}
 li[hidden]{display:none}
+li>label{flex:1;display:flex;flex-direction:column;cursor:pointer}
+.ph{position:relative;aspect-ratio:4/3;background:light-dark(#dfe7e2,#1b2f37);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph svg{width:100%;height:100%;display:block}
+.cr{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 2px;font-size:10px;line-height:1.2;color:#fff;background:linear-gradient(transparent,#0009);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr:empty{display:none}
+.t{flex:1;padding:8px 10px 6px}
+.n{display:block;font-weight:700;line-height:1.2}
+.t em{display:block;color:var(--mute);font-size:13px}
+.f{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding:0 6px 0 10px;min-height:46px}
+.f input{width:24px;height:24px;flex:none;accent-color:var(--sea);cursor:pointer;margin:0}
+.d{display:flex;align-items:center}
+.d button{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-radius:12px;min-height:40px;padding:0 6px;cursor:pointer;white-space:nowrap}
+.d .e.v{color:var(--ink);background:light-dark(#fff3c4,#3a3417);min-height:28px;padding:2px 8px}
+.d .x{font-size:18px;min-width:30px}
+.d input{font:inherit;font-size:16px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:140px}
 .empty{color:var(--mute);font-style:italic}
-footer a{color:inherit}footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
-#st{font-size:13px}
+footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
+footer a{color:inherit}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>Mes oiseaux de Bretagne</h1>
-<p class="sub">Cochez chaque espèce dès que vous l'avez observée.</p>
 <div class="big">
 <div><b id="cT">0</b><span>espèces vues sur <span id="tT">0</span></span></div>
 <div><b id="cL">0</b><span>terres</span></div>
@@ -74,7 +77,7 @@ footer a{color:inherit}footer{color:var(--mute);font-size:14px;padding:10px 0 40
 </div></header>
 
 <div class="tools"><div class="wrap">
-<input type="search" id="q" placeholder="Chercher un oiseau (français ou latin)" aria-label="Chercher un oiseau">
+<input type="search" id="q" placeholder="Chercher un oiseau…" aria-label="Chercher un oiseau">
 <div class="seg" role="group" aria-label="Filtrer">
 <button data-f="all" aria-pressed="true">Toutes</button>
 <button data-f="seen" aria-pressed="false">Vues</button>
@@ -83,9 +86,9 @@ footer a{color:inherit}footer{color:var(--mute);font-size:14px;padding:10px 0 40
 </div></div>
 
 <main class="wrap">
-<section class="land"><h2>Terres <small id="hL"></small></h2><p class="hint">Jardins, bocage, bois, champs, landes et étangs.</p><ul id="L"></ul><p class="empty" id="eL" hidden>Aucun oiseau ne correspond.</p></section>
-<section class="coast"><h2>Littoral <small id="hC"></small></h2><p class="hint">Côtes, falaises, estrans, baies et mer.</p><ul id="C"></ul><p class="empty" id="eC" hidden>Aucun oiseau ne correspond.</p></section>
-<footer>Espèces courantes en Bretagne, complétées avec les fiches espèces de la LPO (<a href="https://www.lpo.fr/decouvrir-la-nature/conseils-biodiversite/conseils-biodiversite/conseils-biodiversite?Esp%C3%A8ce=Oiseaux&amp;Th%C3%A9matique%20Conseil=Fiche%20esp%C3%A8ce">lpo.fr</a>). Les noms latins suivent la nomenclature actuelle. <span id="st">Chargement de vos coches…</span></footer>
+<section class="land"><h2>Terres <small id="hL"></small></h2><ul id="L"></ul><p class="empty" id="eL" hidden>Aucun oiseau ne correspond.</p></section>
+<section class="coast"><h2>Littoral <small id="hC"></small></h2><ul id="C"></ul><p class="empty" id="eC" hidden>Aucun oiseau ne correspond.</p></section>
+<footer>Espèces courantes en Bretagne, complétées avec les fiches espèces de la <a href="https://www.lpo.fr/">LPO</a>. Photos : <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, sous licences libres, auteur et licence indiqués sur chaque photo. <span id="st">Coches enregistrées sur cet appareil.</span></footer>
 </main>
 
 <script>
@@ -122,35 +125,37 @@ C:[
 ["Pipit maritime","Anthus petrosus"],["Crave à bec rouge","Pyrrhocorax pyrrhocorax"],
 ["Canard siffleur","Mareca penelope"],["Goéland cendré","Larus canus"],["Goéland leucophée","Larus michahellis"],["Plongeon imbrin","Gavia immer"],["Puffin des Baléares","Puffinus mauretanicus"],["Échasse blanche","Himantopus himantopus"],["Gorgebleue à miroir","Luscinia svecica"],["Faucon pèlerin","Falco peregrinus"],["Traquet motteux","Oenanthe oenanthe"]
 ]};
-const key=x=>x[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const key=x=>x[0].normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 B.L.sort((a,b)=>key(a).localeCompare(key(b),'fr'));B.C.sort((a,b)=>key(a).localeCompare(key(b),'fr'));
 const id=l=>l.toLowerCase().replace(/[^a-z]+/g,'-');
-const KEY='oiseaux-bzh-v1';
-let seen={};
+const KEY='oiseaux-bzh-v1',PKEY='oiseaux-photos-v1';
+let seen={},photos={};
 try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-let filter='all',db=null,col=null,synced=false;
+try{photos=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
+let filter='all',editing=null;
 const $=s=>document.getElementById(s);
 const ymd=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dOf=s=>s?(s.d!==undefined?s.d:(s.t?ymd(s.t):null)):null;
 const fmt=d=>{const [y,m,j]=d.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})};
-let editing=null;
-const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc((fr+' '+la).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''))}"><label><input type="checkbox" data-k="${k}"><span><span class="n">${esc(fr)}</span><em>${esc(la)}</em></span></label><span class="d" data-k="${k}"></span></li>`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const BIRD='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M70 92 C70 70 88 60 106 64 C120 54 136 58 136 72 C136 80 132 84 128 88 C136 104 124 120 104 120 C86 120 70 108 70 92Z" fill="#9fb0b7"/><path d="M92 80 C112 76 132 90 136 108 L162 124 L132 120 C112 116 98 102 92 80Z" fill="#7f9198"/><circle cx="122" cy="68" r="14" fill="#9fb0b7"/><circle cx="126" cy="65" r="2.6" fill="#333"/><path d="M135 67 L146 70 L135 72Z" fill="#555"/></svg>';
+const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><label for="cb-${k}"><div class="ph">${BIRD}<span class="cr"></span></div><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="d" data-k="${k}"></span></div></li>`};
 $('L').innerHTML=B.L.map(row).join('');
 $('C').innerHTML=B.C.map(row).join('');
 const all=[...B.L,...B.C];
 $('tT').textContent=all.length;
 
 function paint(){
-  const q=$('q').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+  const q=norm($('q').value).trim();
   for(const g of ['L','C']){
     let n=0,vis=0;
     for(const li of $(g).children){
       const k=li.dataset.k,s=seen[k];
       li.classList.toggle('on',!!s);
-      li.querySelector('input').checked=!!s;
+      li.querySelector('.f input[type=checkbox]').checked=!!s;
       const box=li.querySelector('.d');
-      if(editing!==k){const d=dOf(s);box.innerHTML=!s?'':d?`<button class="e" data-k="${k}" title="Modifier la date">${esc(fmt(d))}</button><button class="x" data-k="${k}" aria-label="Effacer la date">×</button>`:`<button class="e" data-k="${k}">+ date</button>`}
+      if(editing!==k){const d=dOf(s);box.innerHTML=!s?'':d?`<button class="e v" data-k="${k}" title="Modifier la date">${esc(fmt(d))}</button><button class="x" data-k="${k}" aria-label="Effacer la date">×</button>`:`<button class="e" data-k="${k}">+ date</button>`}
       if(s)n++;
       const show=(!q||li.dataset.s.includes(q))&&(filter==='all'||(filter==='seen')===!!s);
       li.hidden=!show; if(show)vis++;
@@ -163,25 +168,18 @@ function paint(){
   $('cT').textContent=tot;
   $('pg').style.width=(100*tot/all.length)+'%';
 }
-
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
 
-document.addEventListener('change',async e=>{
+document.addEventListener('change',e=>{
   const k=e.target.dataset?.k; if(!k)return;
   if(e.target.type==='date'){seen[k]={d:e.target.value||null};editing=null}
   else if(e.target.checked)seen[k]={d:null}; else delete seen[k];
-  saveLocal(); paint(); push(k);
+  saveLocal(); paint();
 });
-async function push(k){
-  if(col){
-    try{ if(seen[k]) await col.doc(k).set(seen[k]); else await col.doc(k).delete(); $('st').textContent='Coches enregistrées dans votre compte.'}
-    catch(err){$('st').textContent='Enregistré sur cet appareil seulement (synchro indisponible).'}
-  }
-}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.d button'); if(!b)return;
   const k=b.dataset.k;
-  if(b.classList.contains('x')){seen[k]={d:null};saveLocal();paint();push(k);return}
+  if(b.classList.contains('x')){seen[k]={d:null};saveLocal();paint();return}
   editing=k;
   const box=b.parentElement,inp=document.createElement('input');
   inp.type='date';inp.dataset.k=k;inp.value=dOf(seen[k])||ymd(Date.now());inp.max=ymd(Date.now());inp.setAttribute('aria-label','Date d\'observation');
@@ -195,8 +193,59 @@ for(const b of document.querySelectorAll('.seg button'))b.addEventListener('clic
   paint();
 });
 paint();
-$('st').textContent='Coches enregistrées sur cet appareil.';
 
+/* Photos libres : image principale de l'article Wikipédia, auteur et licence depuis Wikimedia Commons */
+const txt=h=>{try{return (new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
+function show(k){
+  const p=photos[k]; if(!p||!p.src)return;
+  const li=document.querySelector(`li[data-k="${k}"]`); if(!li)return;
+  const ph=li.querySelector('.ph');
+  if(!ph.querySelector('img')){
+    const img=new Image();img.loading='lazy';img.decoding='async';img.alt=li.querySelector('.n').textContent;img.src=p.src;
+    img.onload=()=>{const s=ph.querySelector('svg');if(s)s.remove()};
+    ph.prepend(img);
+  }
+  ph.querySelector('.cr').textContent=p.who?('© '+p.who+(p.lic?' · '+p.lic:'')):'';
+}
+const chunk=(a,n)=>a.reduce((r,x,i)=>(i%n?r[r.length-1].push(x):r.push([x]),r),[]);
+async function wiki(titles){
+  const u='https://fr.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=480&titles='+encodeURIComponent(titles.join('|'));
+  const j=await (await fetch(u)).json();
+  const map={};for(const t of titles)map[t]=t;
+  for(const n of j.query?.normalized||[])for(const t in map)if(map[t]===n.from)map[t]=n.to;
+  for(const r of j.query?.redirects||[])for(const t in map)if(map[t]===r.from)map[t]=r.to;
+  const pages={};for(const p of j.query?.pages||[])pages[p.title]=p;
+  const out={};for(const t of titles){const p=pages[map[t]];if(p?.thumbnail?.source)out[t]={src:p.thumbnail.source,file:p.pageimage}}
+  return out;
+}
+async function credits(files){
+  const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&titles='+encodeURIComponent(files.map(f=>'File:'+f).join('|'));
+  const j=await (await fetch(u)).json();
+  const norm={};for(const n of j.query?.normalized||[])norm[n.to]=n.from;
+  const out={};
+  for(const p of j.query?.pages||[]){const m=p.imageinfo?.[0]?.extmetadata||{};const f=(norm[p.title]||p.title).replace(/^File:/,'');out[f]={who:txt(m.Artist?.value),lic:txt(m.LicenseShortName?.value)}}
+  return out;
+}
+async function loadPhotos(){
+  for(const k in photos)show(k);
+  const todo=all.filter(([,la])=>!photos[id(la)]);
+  if(!todo.length||!navigator.onLine)return;
+  try{
+    const found={};
+    for(const part of chunk(todo.map(x=>x[1]),50))Object.assign(found,await wiki(part));
+    const miss=todo.filter(([,la])=>!found[la]);
+    const byFr={};
+    for(const part of chunk(miss.map(x=>x[0]),50))Object.assign(byFr,await wiki(part));
+    for(const [fr,la] of miss)if(byFr[fr])found[la]=byFr[fr];
+    const files=[...new Set(Object.values(found).map(p=>p.file).filter(Boolean))];
+    const cr={};
+    for(const part of chunk(files,50)){try{Object.assign(cr,await credits(part))}catch(e){}}
+    for(const [la,p] of Object.entries(found)){const c=cr[p.file]||cr[(p.file||'').replace(/_/g,' ')]||{};photos[id(la)]={src:p.src,file:p.file,who:c.who||'',lic:c.lic||''}}
+    try{localStorage.setItem(PKEY,JSON.stringify(photos))}catch(e){}
+    for(const k in photos)show(k);
+  }catch(e){}
+}
+loadPhotos();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
