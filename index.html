@@ -21,7 +21,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 header{background:var(--sea);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
 .wrap{max-width:1000px;margin:0 auto;padding-inline:12px}
 header .wrap{padding:0}
-h1{font-size:clamp(26px,6vw,42px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h1{font-size:clamp(26px,6vw,42px);line-height:1.05;margin:0 0 10px;font-weight:800;display:flex;align-items:center;gap:6px}
+#home{flex:none;background:none;border:0;padding:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:10px}#home svg{width:30px;height:30px}#home:active{background:#ffffff22}
 .big{display:flex;gap:20px;flex-wrap:wrap;align-items:baseline}
 .big b{font-size:30px;line-height:1;color:var(--gorse);font-weight:800;margin-right:5px}
 .big span{font-size:14px;color:#cfe3ea}
@@ -81,7 +82,7 @@ dialog::backdrop{background:#0009}
 </head>
 <body>
 <header><div class="wrap">
-<h1>Mes oiseaux de Bretagne</h1>
+<h1>Mes oiseaux de Bretagne<button id="home" aria-label="Accueil" title="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z" fill="#fff"/></svg></button></h1>
 <div class="big">
 <div><b id="cT">0</b><span>espèces vues sur <span id="tT">0</span></span></div>
 <div><b id="cL">0</b><span>terres</span></div>
@@ -220,6 +221,13 @@ document.addEventListener('click',e=>{
   inp.addEventListener('blur',()=>setTimeout(()=>{if(editing===k&&document.activeElement!==inp){editing=null;paint()}},200));
 });
 $('q').addEventListener('input',paint);
+$('home').addEventListener('click',()=>{
+  const d=$('dlg');if(d?.open)d.close();
+  $('q').value='';filter='all';
+  for(const o of document.querySelectorAll('.seg button'))o.setAttribute('aria-pressed',o.dataset.f==='all');
+  paint();
+  window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{
   filter=b.dataset.f;
   for(const o of document.querySelectorAll('.seg button'))o.setAttribute('aria-pressed',o===b);
