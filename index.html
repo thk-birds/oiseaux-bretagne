@@ -62,6 +62,17 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 footer a{color:inherit}
 details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
 .cl{display:block;font-size:13px}.cl li{display:block;background:none;border:0;box-shadow:none;border-radius:0;padding:5px 0;border-bottom:1px solid var(--line)}.cl b{color:var(--ink);font-weight:600}
+dialog{border:0;padding:0;border-radius:16px;width:min(92vw,440px);background:var(--card);color:var(--ink);box-shadow:0 10px 40px #0006}
+dialog::backdrop{background:#0009}
+.ph[data-k]{cursor:pointer}
+.dp{aspect-ratio:4/3;background:light-dark(#dfe7e2,#1b2f37)}.dp img,.dp svg{width:100%;height:100%;object-fit:cover;display:block}
+.db{padding:14px 16px 16px}.db h3{margin:0;font-size:20px;line-height:1.2}.db em{color:var(--mute)}
+.dm{min-height:1.4em;margin:8px 0;font-size:14px;color:var(--mute)}
+.da{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.da button{flex:1 1 140px;font:inherit;font-size:16px;min-height:46px;border-radius:10px;cursor:pointer}
+.b1{background:var(--sea);color:#fff;border:0}.b1:disabled{opacity:.4;cursor:default}
+.b2{background:var(--gorse);color:#14222a;border:0;font-weight:600}
+.b3{background:none;color:var(--ink);border:1px solid var(--line)}
+.dn{font-size:12px;color:var(--mute);margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -92,6 +103,23 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;alig
 <details id="cred"><summary>Crédits photos</summary><ul class="cl" id="cl"></ul></details></footer>
 </main>
 
+<dialog id="dlg" aria-labelledby="dN">
+<div class="dp" id="dPrev"></div>
+<div class="db">
+<h3 id="dN"></h3><em id="dL"></em>
+<p class="dm" id="dMsg"></p>
+<input type="file" id="dFile" accept="image/*" hidden>
+<div class="da">
+<button id="dPick" class="b2">Choisir une photo</button>
+<button id="dOk" class="b1" disabled>Valider</button>
+</div>
+<div class="da">
+<button id="dReset" class="b3" hidden>Remettre la photo d'origine</button>
+<button id="dCancel" class="b3">Annuler</button>
+</div>
+<p class="dn">Tes photos restent sur ce téléphone : elles ne sont jamais mises en ligne.</p>
+</div>
+</dialog>
 <script>
 {
 const B={
@@ -141,7 +169,7 @@ const fmt=d=>{const [y,m,j]=d.split('-').map(Number);return new Date(y,m-1,j).to
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const BIRD='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M70 92 C70 70 88 60 106 64 C120 54 136 58 136 72 C136 80 132 84 128 88 C136 104 124 120 104 120 C86 120 70 108 70 92Z" fill="#9fb0b7"/><path d="M92 80 C112 76 132 90 136 108 L162 124 L132 120 C112 116 98 102 92 80Z" fill="#7f9198"/><circle cx="122" cy="68" r="14" fill="#9fb0b7"/><circle cx="126" cy="65" r="2.6" fill="#333"/><path d="M135 67 L146 70 L135 72Z" fill="#555"/></svg>';
-const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><label for="cb-${k}"><div class="ph">${BIRD}</div><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="d" data-k="${k}"></span></div></li>`};
+const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><div class="ph" data-k="${k}" role="button" tabindex="0" aria-label="Changer la photo : ${esc(fr)}">${BIRD}</div><label for="cb-${k}"><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="d" data-k="${k}"></span></div></li>`};
 $('L').innerHTML=B.L.map(row).join('');
 $('C').innerHTML=B.C.map(row).join('');
 const all=[...B.L,...B.C];
@@ -197,15 +225,18 @@ paint();
 
 /* Photos libres : image principale de l'article Wikipédia, auteur et licence depuis Wikimedia Commons */
 const txt=h=>{try{return (new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
+const srcOf=k=>mine[k]||photos[k]?.src||'';
 function show(k){
-  const p=photos[k]; if(!p||!p.src)return;
   const li=document.querySelector(`li[data-k="${k}"]`); if(!li)return;
-  const ph=li.querySelector('.ph');
-  if(!ph.querySelector('img')){
-    const img=new Image();img.loading='lazy';img.decoding='async';img.alt=li.querySelector('.n').textContent;img.src=p.src;
+  const ph=li.querySelector('.ph'),src=srcOf(k);
+  let img=ph.querySelector('img');
+  if(!src){if(img){img.remove();ph.innerHTML=BIRD}return}
+  if(!img){
+    img=new Image();img.loading='lazy';img.decoding='async';img.alt=li.querySelector('.n').textContent;
     img.onload=()=>{const s=ph.querySelector('svg');if(s)s.remove()};
     ph.prepend(img);
   }
+  if(img.getAttribute('src')!==src)img.src=src;
 }
 const chunk=(a,n)=>a.reduce((r,x,i)=>(i%n?r[r.length-1].push(x):r.push([x]),r),[]);
 async function wiki(titles){
@@ -246,9 +277,65 @@ async function loadPhotos(){
   }catch(e){}
 }
 function credList(){
-  $('cl').innerHTML=all.filter(([,la])=>photos[id(la)]?.src).map(([fr,la])=>{const p=photos[id(la)];const f=p.file?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file):'';return `<li><b>${esc(fr)}</b> : ${p.who?'© '+esc(p.who):'auteur non indiqué'}${p.lic?' · '+esc(p.lic):''}${f?` · <a href="${esc(f)}">source</a>`:''}</li>`}).join('')||'<li>Les photos ne sont pas encore chargées.</li>';
+  $('cl').innerHTML=all.filter(([,la])=>photos[id(la)]?.src&&!mine[id(la)]).map(([fr,la])=>{const p=photos[id(la)];const f=p.file?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file):'';return `<li><b>${esc(fr)}</b> : ${p.who?'© '+esc(p.who):'auteur non indiqué'}${p.lic?' · '+esc(p.lic):''}${f?` · <a href="${esc(f)}">source</a>`:''}</li>`}).join('')||'<li>Les photos ne sont pas encore chargées.</li>';
 }
 $('cred').addEventListener('toggle',credList);
+
+/* Mes photos : stockées uniquement sur cet appareil (IndexedDB), jamais envoyées en ligne */
+const mine={};
+const idb=new Promise((ok,ko)=>{try{const q=indexedDB.open('oiseaux',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}catch(e){ko(e)}});
+const tx=(mode,fn)=>idb.then(db=>new Promise((ok,ko)=>{const t=db.transaction('photos',mode),st=t.objectStore('photos');const q=fn(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
+async function loadMine(){
+  try{
+    const db=await idb;
+    await new Promise(ok=>{const c=db.transaction('photos').objectStore('photos').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){mine[cur.key]=URL.createObjectURL(cur.value);cur.continue()}else ok()};c.onerror=ok});
+    for(const k in mine)show(k);
+  }catch(e){}
+}
+function shrink(file){
+  return new Promise((ok,ko)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const m=1000,r=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('conversion')),'image/jpeg',0.85)};
+    im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('lecture'))};
+    im.src=u;
+  });
+}
+let cur=null,pending=null;
+const dlg=$('dlg');
+function openDlg(k){
+  cur=k;pending=null;
+  const li=document.querySelector(`li[data-k="${k}"]`);
+  $('dN').textContent=li.querySelector('.n').textContent;
+  $('dL').textContent=li.querySelector('.t em').textContent;
+  setPrev(srcOf(k));
+  $('dOk').disabled=true;$('dMsg').textContent='';
+  $('dReset').hidden=!mine[k];
+  $('dFile').value='';
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+}
+function setPrev(src){const b=$('dPrev');b.innerHTML=src?'':BIRD;if(src){const i=new Image();i.src=src;i.alt='';b.append(i)}}
+function closeDlg(){if(pending?.url)URL.revokeObjectURL(pending.url);pending=null;if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+document.addEventListener('click',e=>{const ph=e.target.closest('.ph[data-k]');if(ph)openDlg(ph.dataset.k)});
+document.addEventListener('keydown',e=>{const ph=e.target.closest?.('.ph[data-k]');if(ph&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDlg(ph.dataset.k)}});
+$('dPick').addEventListener('click',()=>$('dFile').click());
+$('dFile').addEventListener('change',async()=>{
+  const f=$('dFile').files[0];if(!f)return;
+  $('dMsg').textContent='Préparation…';
+  try{const b=await shrink(f);if(pending?.url)URL.revokeObjectURL(pending.url);pending={blob:b,url:URL.createObjectURL(b)};setPrev(pending.url);$('dOk').disabled=false;$('dMsg').textContent='Aperçu : valide pour garder cette photo.'}
+  catch(e){$('dMsg').textContent='Impossible de lire cette image. Essaie une photo JPEG ou PNG.'}
+});
+$('dOk').addEventListener('click',async()=>{
+  if(!pending||!cur)return;
+  try{await tx('readwrite',st=>st.put(pending.blob,cur));if(mine[cur])URL.revokeObjectURL(mine[cur]);mine[cur]=pending.url;pending=null;show(cur);closeDlg()}
+  catch(e){$('dMsg').textContent='Enregistrement impossible (stockage du téléphone plein ou bloqué).'}
+});
+$('dReset').addEventListener('click',async()=>{
+  if(!cur)return;
+  try{await tx('readwrite',st=>st.delete(cur));if(mine[cur])URL.revokeObjectURL(mine[cur]);delete mine[cur];show(cur);closeDlg()}catch(e){}
+});
+$('dCancel').addEventListener('click',closeDlg);
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+loadMine();
 loadPhotos();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
