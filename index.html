@@ -72,6 +72,9 @@ dialog::backdrop{background:#0009}
 .b1{background:var(--sea);color:#fff;border:0}.b1:disabled{opacity:.4;cursor:default}
 .b2{background:var(--gorse);color:#14222a;border:0;font-weight:600}
 .b3{background:none;color:var(--ink);border:1px solid var(--line)}
+.dp{position:relative;overflow:hidden}.dp.crop{touch-action:none;cursor:grab}.dp.crop img{position:absolute;left:0;top:0;width:auto;height:auto;max-width:none;object-fit:fill;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+.dp.crop::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px #f2c230}
+.dz{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px}.dz input{flex:1;accent-color:var(--sea);height:32px}
 .dn{font-size:12px;color:var(--mute);margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -107,6 +110,7 @@ dialog::backdrop{background:#0009}
 <div class="dp" id="dPrev"></div>
 <div class="db">
 <h3 id="dN"></h3><em id="dL"></em>
+<label class="dz" id="dZoomW" hidden>Zoom <input type="range" id="dZoom" min="1" max="4" step="0.01" value="1"></label>
 <p class="dm" id="dMsg"></p>
 <input type="file" id="dFile" accept="image/*" hidden>
 <div class="da">
@@ -292,10 +296,10 @@ async function loadMine(){
     for(const k in mine)show(k);
   }catch(e){}
 }
-function shrink(file){
+function shrink(file,m=1000){
   return new Promise((ok,ko)=>{
     const u=URL.createObjectURL(file),im=new Image();
-    im.onload=()=>{const m=1000,r=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('conversion')),'image/jpeg',0.85)};
+    im.onload=()=>{const r=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('conversion')),'image/jpeg',0.85)};
     im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('lecture'))};
     im.src=u;
   });
@@ -308,25 +312,71 @@ function openDlg(k){
   $('dN').textContent=li.querySelector('.n').textContent;
   $('dL').textContent=li.querySelector('.t em').textContent;
   setPrev(srcOf(k));
-  $('dOk').disabled=true;$('dMsg').textContent='';
+  stopCrop();$('dOk').disabled=true;$('dMsg').textContent='';
   $('dReset').hidden=!mine[k];
   $('dFile').value='';
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
 }
 function setPrev(src){const b=$('dPrev');b.innerHTML=src?'':BIRD;if(src){const i=new Image();i.src=src;i.alt='';b.append(i)}}
-function closeDlg(){if(pending?.url)URL.revokeObjectURL(pending.url);pending=null;if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+function closeDlg(){stopCrop();if(pending?.url)URL.revokeObjectURL(pending.url);pending=null;if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
 document.addEventListener('click',e=>{const ph=e.target.closest('.ph[data-k]');if(ph)openDlg(ph.dataset.k)});
 document.addEventListener('keydown',e=>{const ph=e.target.closest?.('.ph[data-k]');if(ph&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDlg(ph.dataset.k)}});
 $('dPick').addEventListener('click',()=>$('dFile').click());
+/* Recadrage : glisser pour déplacer, pincer ou curseur pour zoomer, cadre au format des vignettes (4:3) */
+let C=null;
+function applyC(){
+  if(!C)return;
+  const W=C.box.clientWidth,H=C.box.clientHeight,min=Math.max(W/C.iw,H/C.ih);
+  C.s=Math.min(Math.max(C.s,min),min*4);
+  C.x=Math.min(0,Math.max(W-C.iw*C.s,C.x));C.y=Math.min(0,Math.max(H-C.ih*C.s,C.y));
+  C.img.style.transform=`translate(${C.x}px,${C.y}px) scale(${C.s})`;
+  $('dZoom').value=(C.s/min).toFixed(2);
+}
+function zoomAt(ns,cx,cy){const k=ns/C.s;C.x=cx-(cx-C.x)*k;C.y=cy-(cy-C.y)*k;C.s=ns;applyC()}
+function startCrop(url){
+  const box=$('dPrev'),img=new Image();
+  img.onload=()=>{
+    box.replaceChildren(img);box.classList.add('crop');
+    img.style.width=img.naturalWidth+'px';img.style.height=img.naturalHeight+'px';
+    const W=box.clientWidth,H=box.clientHeight,s=Math.max(W/img.naturalWidth,H/img.naturalHeight);
+    C={box,img,iw:img.naturalWidth,ih:img.naturalHeight,s,x:(W-img.naturalWidth*s)/2,y:(H-img.naturalHeight*s)/2,pts:new Map()};
+    applyC();$('dZoomW').hidden=false;$('dOk').disabled=false;
+    $('dMsg').textContent='Fais glisser pour cadrer, pince ou utilise le curseur pour zoomer.';
+  };
+  img.draggable=false;img.alt='';img.src=url;
+}
+function stopCrop(){C=null;$('dPrev').classList.remove('crop');$('dZoomW').hidden=true}
+const dp=$('dPrev');
+dp.addEventListener('pointerdown',e=>{if(!C)return;dp.setPointerCapture(e.pointerId);C.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});e.preventDefault()});
+dp.addEventListener('pointermove',e=>{
+  if(!C||!C.pts.has(e.pointerId))return;
+  const prev=C.pts.get(e.pointerId),cur={x:e.clientX,y:e.clientY};
+  if(C.pts.size===1){C.x+=cur.x-prev.x;C.y+=cur.y-prev.y;C.pts.set(e.pointerId,cur);applyC();return}
+  const [a,b]=[...C.pts.entries()].slice(0,2);
+  const other=a[0]===e.pointerId?b[1]:a[1];
+  const d0=Math.hypot(prev.x-other.x,prev.y-other.y),d1=Math.hypot(cur.x-other.x,cur.y-other.y);
+  const r=dp.getBoundingClientRect();
+  if(d0>0)zoomAt(C.s*d1/d0,(cur.x+other.x)/2-r.left,(cur.y+other.y)/2-r.top);
+  C.pts.set(e.pointerId,cur);
+});
+for(const ev of ['pointerup','pointercancel'])dp.addEventListener(ev,e=>{C?.pts.delete(e.pointerId)});
+dp.addEventListener('wheel',e=>{if(!C)return;e.preventDefault();const r=dp.getBoundingClientRect();zoomAt(C.s*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('dZoom').addEventListener('input',e=>{if(!C)return;const W=C.box.clientWidth,H=C.box.clientHeight,min=Math.max(W/C.iw,H/C.ih);zoomAt(min*+e.target.value,W/2,H/2)});
 $('dFile').addEventListener('change',async()=>{
   const f=$('dFile').files[0];if(!f)return;
   $('dMsg').textContent='Préparation…';
-  try{const b=await shrink(f);if(pending?.url)URL.revokeObjectURL(pending.url);pending={blob:b,url:URL.createObjectURL(b)};setPrev(pending.url);$('dOk').disabled=false;$('dMsg').textContent='Aperçu : valide pour garder cette photo.'}
-  catch(e){$('dMsg').textContent='Impossible de lire cette image. Essaie une photo JPEG ou PNG.'}
+  try{
+    const b=await shrink(f,2400);if(pending?.url)URL.revokeObjectURL(pending.url);
+    pending={url:URL.createObjectURL(b)};startCrop(pending.url);
+  }catch(e){$('dMsg').textContent='Impossible de lire cette image. Essaie une photo JPEG ou PNG.'}
 });
 $('dOk').addEventListener('click',async()=>{
-  if(!pending||!cur)return;
-  try{await tx('readwrite',st=>st.put(pending.blob,cur));if(mine[cur])URL.revokeObjectURL(mine[cur]);mine[cur]=pending.url;pending=null;show(cur);closeDlg()}
+  if(!pending||!cur||!C)return;
+  const W=C.box.clientWidth,H=C.box.clientHeight,c=document.createElement('canvas');c.width=1000;c.height=750;
+  c.getContext('2d').drawImage(C.img,-C.x/C.s,-C.y/C.s,W/C.s,H/C.s,0,0,1000,750);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+  if(!blob){$('dMsg').textContent='Recadrage impossible.';return}
+  try{await tx('readwrite',st=>st.put(blob,cur));if(mine[cur])URL.revokeObjectURL(mine[cur]);mine[cur]=URL.createObjectURL(blob);show(cur);closeDlg()}
   catch(e){$('dMsg').textContent='Enregistrement impossible (stockage du téléphone plein ou bloqué).'}
 });
 $('dReset').addEventListener('click',async()=>{
