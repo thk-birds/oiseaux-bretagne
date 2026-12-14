@@ -47,8 +47,6 @@ li>label{flex:1;display:flex;flex-direction:column;cursor:pointer}
 .ph{position:relative;aspect-ratio:4/3;background:light-dark(#dfe7e2,#1b2f37);overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph svg{width:100%;height:100%;display:block}
-.cr{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 2px;font-size:10px;line-height:1.2;color:#fff;background:linear-gradient(transparent,#0009);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cr:empty{display:none}
 .t{flex:1;padding:8px 10px 6px}
 .n{display:block;font-weight:700;line-height:1.2}
 .t em{display:block;color:var(--mute);font-size:13px}
@@ -62,6 +60,8 @@ li>label{flex:1;display:flex;flex-direction:column;cursor:pointer}
 .empty{color:var(--mute);font-style:italic}
 footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 footer a{color:inherit}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+.cl{display:block;font-size:13px}.cl li{display:block;background:none;border:0;box-shadow:none;border-radius:0;padding:5px 0;border-bottom:1px solid var(--line)}.cl b{color:var(--ink);font-weight:600}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -88,7 +88,8 @@ footer a{color:inherit}
 <main class="wrap">
 <section class="land"><h2>Terres <small id="hL"></small></h2><ul id="L"></ul><p class="empty" id="eL" hidden>Aucun oiseau ne correspond.</p></section>
 <section class="coast"><h2>Littoral <small id="hC"></small></h2><ul id="C"></ul><p class="empty" id="eC" hidden>Aucun oiseau ne correspond.</p></section>
-<footer>Espèces courantes en Bretagne, complétées avec les fiches espèces de la <a href="https://www.lpo.fr/">LPO</a>. Photos : <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, sous licences libres, auteur et licence indiqués sur chaque photo. <span id="st">Coches enregistrées sur cet appareil.</span></footer>
+<footer>Espèces courantes en Bretagne, complétées avec les fiches espèces de la <a href="https://www.lpo.fr/">LPO</a>. Photos : <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>, sous licences libres. <span id="st">Coches enregistrées sur cet appareil.</span>
+<details id="cred"><summary>Crédits photos</summary><ul class="cl" id="cl"></ul></details></footer>
 </main>
 
 <script>
@@ -140,7 +141,7 @@ const fmt=d=>{const [y,m,j]=d.split('-').map(Number);return new Date(y,m-1,j).to
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const BIRD='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M70 92 C70 70 88 60 106 64 C120 54 136 58 136 72 C136 80 132 84 128 88 C136 104 124 120 104 120 C86 120 70 108 70 92Z" fill="#9fb0b7"/><path d="M92 80 C112 76 132 90 136 108 L162 124 L132 120 C112 116 98 102 92 80Z" fill="#7f9198"/><circle cx="122" cy="68" r="14" fill="#9fb0b7"/><circle cx="126" cy="65" r="2.6" fill="#333"/><path d="M135 67 L146 70 L135 72Z" fill="#555"/></svg>';
-const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><label for="cb-${k}"><div class="ph">${BIRD}<span class="cr"></span></div><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="d" data-k="${k}"></span></div></li>`};
+const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><label for="cb-${k}"><div class="ph">${BIRD}</div><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="d" data-k="${k}"></span></div></li>`};
 $('L').innerHTML=B.L.map(row).join('');
 $('C').innerHTML=B.C.map(row).join('');
 const all=[...B.L,...B.C];
@@ -205,7 +206,6 @@ function show(k){
     img.onload=()=>{const s=ph.querySelector('svg');if(s)s.remove()};
     ph.prepend(img);
   }
-  ph.querySelector('.cr').textContent=p.who?('© '+p.who+(p.lic?' · '+p.lic:'')):'';
 }
 const chunk=(a,n)=>a.reduce((r,x,i)=>(i%n?r[r.length-1].push(x):r.push([x]),r),[]);
 async function wiki(titles){
@@ -245,6 +245,10 @@ async function loadPhotos(){
     for(const k in photos)show(k);
   }catch(e){}
 }
+function credList(){
+  $('cl').innerHTML=all.filter(([,la])=>photos[id(la)]?.src).map(([fr,la])=>{const p=photos[id(la)];const f=p.file?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file):'';return `<li><b>${esc(fr)}</b> : ${p.who?'© '+esc(p.who):'auteur non indiqué'}${p.lic?' · '+esc(p.lic):''}${f?` · <a href="${esc(f)}">source</a>`:''}</li>`}).join('')||'<li>Les photos ne sont pas encore chargées.</li>';
+}
+$('cred').addEventListener('toggle',credList);
 loadPhotos();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
