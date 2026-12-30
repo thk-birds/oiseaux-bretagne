@@ -51,9 +51,14 @@ li>label{flex:1;display:flex;flex-direction:column;cursor:pointer}
 .t{flex:1;padding:8px 10px 6px}
 .n{display:block;font-weight:700;line-height:1.2}
 .t em{display:block;color:var(--mute);font-size:13px}
-.f{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding:0 6px 0 10px;min-height:46px}
+.f{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--line);padding:0 6px 0 10px;min-height:46px}
 .f input{width:24px;height:24px;flex:none;accent-color:var(--sea);cursor:pointer;margin:0}
-.d{display:flex;align-items:center}
+.d{display:flex;align-items:center;margin-left:auto}
+li.on .f input[type=checkbox]{accent-color:#8a979c}
+.lk{display:none;color:var(--mute)}.lk svg{width:15px;height:15px;display:block}li.on .lk{display:inline-flex}
+.cf .d{flex-basis:100%;justify-content:flex-end;padding-bottom:6px;margin-top:-4px}.cf .cq{margin-right:auto}
+.cq{font-size:13px;font-weight:600;margin-right:2px;white-space:nowrap}
+.d .yes{color:#fff;background:#b3412f;min-height:32px;padding:0 10px}.d .no{color:var(--ink);min-height:32px}
 .d button{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-radius:12px;min-height:40px;padding:0 6px;cursor:pointer;white-space:nowrap}
 .d .e.v{color:var(--ink);background:light-dark(#fff3c4,#3a3417);min-height:28px;padding:2px 8px}
 .d .x{font-size:18px;min-width:30px}
@@ -166,15 +171,16 @@ const KEY='oiseaux-bzh-v1',PKEY='oiseaux-photos-v1';
 let seen={},photos={};
 try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 try{photos=JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){}
-let filter='all',editing=null;
+let confirming=null,ct=null,filter='all',editing=null;
 const $=s=>document.getElementById(s);
 const ymd=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const dOf=s=>s?(s.d!==undefined?s.d:(s.t?ymd(s.t):null)):null;
 const fmt=d=>{const [y,m,j]=d.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const LOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fill="currentColor"/></svg>';
 const BIRD='<svg viewBox="0 0 200 150" aria-hidden="true"><path d="M70 92 C70 70 88 60 106 64 C120 54 136 58 136 72 C136 80 132 84 128 88 C136 104 124 120 104 120 C86 120 70 108 70 92Z" fill="#9fb0b7"/><path d="M92 80 C112 76 132 90 136 108 L162 124 L132 120 C112 116 98 102 92 80Z" fill="#7f9198"/><circle cx="122" cy="68" r="14" fill="#9fb0b7"/><circle cx="126" cy="65" r="2.6" fill="#333"/><path d="M135 67 L146 70 L135 72Z" fill="#555"/></svg>';
-const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><div class="ph" data-k="${k}" role="button" tabindex="0" aria-label="Changer la photo : ${esc(fr)}">${BIRD}</div><label for="cb-${k}"><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="d" data-k="${k}"></span></div></li>`};
+const row=([fr,la])=>{const k=id(la);return `<li data-k="${k}" data-s="${esc(norm(fr+' '+la))}"><div class="ph" data-k="${k}" role="button" tabindex="0" aria-label="Changer la photo : ${esc(fr)}">${BIRD}</div><label for="cb-${k}"><div class="t"><span class="n">${esc(fr)}</span><em>${esc(la)}</em></div></label><div class="f"><input type="checkbox" id="cb-${k}" data-k="${k}" aria-label="${esc(fr)} vu"><span class="lk" title="Verrouillé">${LOCK}</span><span class="d" data-k="${k}"></span></div></li>`};
 $('L').innerHTML=B.L.map(row).join('');
 $('C').innerHTML=B.C.map(row).join('');
 const all=[...B.L,...B.C];
@@ -186,10 +192,11 @@ function paint(){
     let n=0,vis=0;
     for(const li of $(g).children){
       const k=li.dataset.k,s=seen[k];
-      li.classList.toggle('on',!!s);
+      li.classList.toggle('on',!!s);li.classList.toggle('cf',confirming===k&&!!s);
       li.querySelector('.f input[type=checkbox]').checked=!!s;
       const box=li.querySelector('.d');
-      if(editing!==k){const d=dOf(s);box.innerHTML=!s?'':d?`<button class="e v" data-k="${k}" title="Modifier la date">${esc(fmt(d))}</button><button class="x" data-k="${k}" aria-label="Effacer la date">×</button>`:`<button class="e" data-k="${k}">+ date</button>`}
+      if(confirming===k&&s)box.innerHTML=`<span class="cq">Décocher ?</span><button class="yes" data-k="${k}">Oui</button><button class="no" data-k="${k}">Non</button>`;
+      else if(editing!==k){const d=dOf(s);box.innerHTML=!s?'':d?`<button class="e v" data-k="${k}" title="Modifier la date">${esc(fmt(d))}</button><button class="x" data-k="${k}" aria-label="Effacer la date">×</button>`:`<button class="e" data-k="${k}">+ date</button>`}
       if(s)n++;
       const show=(!q||li.dataset.s.includes(q))&&(filter==='all'||(filter==='seen')===!!s);
       li.hidden=!show; if(show)vis++;
@@ -207,12 +214,19 @@ function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e)
 document.addEventListener('change',e=>{
   const k=e.target.dataset?.k; if(!k)return;
   if(e.target.type==='date'){seen[k]={d:e.target.value||null};editing=null}
-  else if(e.target.checked)seen[k]={d:null}; else delete seen[k];
+  else if(e.target.checked)seen[k]={d:null};
+  else{ /* case verrouillée : il faut confirmer pour décocher */
+    e.target.checked=true;confirming=k;clearTimeout(ct);
+    ct=setTimeout(()=>{if(confirming===k){confirming=null;paint()}},6000);
+    paint();return;
+  }
   saveLocal(); paint();
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('.d button'); if(!b)return;
   const k=b.dataset.k;
+  if(b.classList.contains('yes')){delete seen[k];confirming=null;saveLocal();paint();if(typeof push==='function')push(k);return}
+  if(b.classList.contains('no')){confirming=null;paint();return}
   if(b.classList.contains('x')){seen[k]={d:null};saveLocal();paint();return}
   editing=k;
   const box=b.parentElement,inp=document.createElement('input');
